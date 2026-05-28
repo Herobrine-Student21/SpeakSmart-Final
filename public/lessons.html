@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lessons - SPEAKSMART</title>
+    <meta name="description" content="Structured language lessons with native text, pronunciation, and translations.">
     <link rel="stylesheet" href="/styles/globals.css">
 </head>
 <body class="font-sans antialiased min-h-screen bg-background text-foreground">
+    <!-- Navigation -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
@@ -18,23 +20,530 @@
                     </div>
                     <span class="text-xl font-bold gradient-text">SPEAKSMART</span>
                 </a>
-                <button id="mobile-menu-btn" class="md:hidden p-2">
+
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="/languages.html" class="text-muted-foreground hover:text-foreground transition-colors">Languages</a>
+                    <a href="/leaderboard.html" class="text-muted-foreground hover:text-foreground transition-colors">Leaderboard</a>
+                    <div id="auth-nav" class="flex items-center gap-3"></div>
+                </div>
+
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-secondary transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
                 </button>
             </div>
         </div>
+        <div id="mobile-menu" class="md:hidden hidden glass border-t border-border">
+            <div class="px-4 py-4 space-y-3">
+                <a href="/languages.html" class="block px-3 py-2 rounded-lg hover:bg-secondary transition-colors">Languages</a>
+                <a href="/leaderboard.html" class="block px-3 py-2 rounded-lg hover:bg-secondary transition-colors">Leaderboard</a>
+            </div>
+        </div>
     </nav>
 
     <main class="min-h-screen pt-24 pb-12 px-4">
-        <div class="max-w-4xl mx-auto text-center">
-            <h1 class="text-4xl font-bold mb-4">Lessons Coming Soon</h1>
-            <p class="text-lg text-muted-foreground mb-8">Structured learning paths are being developed</p>
-            <a href="/dashboard.html" class="px-6 py-3 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 inline-block">Back to Dashboard</a>
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="mb-12 text-center">
+                <h1 class="text-4xl font-bold mb-4">Structured Lessons</h1>
+                <p class="text-lg text-muted-foreground max-w-2xl mx-auto">
+                    Learn vocabulary and phrases with native text, pronunciation guides, and English translations
+                </p>
+            </div>
+
+            <!-- Language Filter -->
+            <div class="flex flex-wrap gap-2 justify-center mb-8">
+                <button data-lang="all" class="lang-filter px-4 py-2 rounded-xl bg-primary text-primary-foreground font-medium transition-all">All Languages</button>
+                <button data-lang="japanese" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">Japanese</button>
+                <button data-lang="korean" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">Korean</button>
+                <button data-lang="chinese" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">Chinese</button>
+                <button data-lang="spanish" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">Spanish</button>
+                <button data-lang="french" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">French</button>
+                <button data-lang="german" class="lang-filter px-4 py-2 rounded-xl bg-secondary text-foreground font-medium hover:bg-primary hover:text-primary-foreground transition-all">German</button>
+            </div>
+
+            <!-- Lessons Grid -->
+            <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Lessons will be loaded dynamically -->
+            </div>
         </div>
     </main>
 
-    <script src="/js/navbar.js"></script>
+    <!-- Lesson Modal -->
+    <div id="lesson-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" id="modal-backdrop"></div>
+        <div class="absolute inset-4 sm:inset-8 md:inset-16 lg:inset-24 overflow-auto">
+            <div class="glass rounded-2xl p-6 sm:p-8 max-w-4xl mx-auto">
+                <div class="flex justify-between items-start mb-6">
+                    <div>
+                        <h2 id="modal-title" class="text-2xl sm:text-3xl font-bold mb-2"></h2>
+                        <p id="modal-language" class="text-muted-foreground"></p>
+                    </div>
+                    <button id="close-modal" class="p-2 rounded-lg hover:bg-secondary transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div id="modal-content" class="space-y-4">
+                    <!-- Lesson content will be loaded here -->
+                </div>
+
+                <div class="mt-8 flex flex-col sm:flex-row gap-4">
+                    <a id="practice-link" href="#" class="flex-1 px-6 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold text-center">
+                        Practice This Lesson
+                    </a>
+                    <button id="close-modal-btn" class="flex-1 px-6 py-3 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 transition-colors font-semibold">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-card/50 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="text-sm text-muted-foreground">
+                2026 SPEAKSMART. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA123456789",
+            authDomain: "speaksmart3.firebaseapp.com",
+            projectId: "speaksmart3",
+            storageBucket: "speaksmart3.firebasestorage.app",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Comprehensive lessons data
+        const lessonsData = {
+            japanese: {
+                name: 'Japanese',
+                flag: '&#127471;&#127477;',
+                lessons: [
+                    {
+                        id: 'jp-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential Japanese greetings',
+                        phrases: [
+                            { native: 'おはようございます', romanized: 'Ohayou gozaimasu', english: 'Good morning (formal)' },
+                            { native: 'おはよう', romanized: 'Ohayou', english: 'Good morning (casual)' },
+                            { native: 'こんにちは', romanized: 'Konnichiwa', english: 'Hello / Good afternoon' },
+                            { native: 'こんばんは', romanized: 'Konbanwa', english: 'Good evening' },
+                            { native: 'おやすみなさい', romanized: 'Oyasuminasai', english: 'Good night' },
+                            { native: 'さようなら', romanized: 'Sayounara', english: 'Goodbye' },
+                            { native: 'またね', romanized: 'Mata ne', english: 'See you later' },
+                            { native: 'はじめまして', romanized: 'Hajimemashite', english: 'Nice to meet you' }
+                        ]
+                    },
+                    {
+                        id: 'jp-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: 'ありがとうございます', romanized: 'Arigatou gozaimasu', english: 'Thank you (formal)' },
+                            { native: 'ありがとう', romanized: 'Arigatou', english: 'Thank you (casual)' },
+                            { native: 'すみません', romanized: 'Sumimasen', english: 'Excuse me / Sorry' },
+                            { native: 'ごめんなさい', romanized: 'Gomen nasai', english: 'I am sorry' },
+                            { native: 'お願いします', romanized: 'Onegaishimasu', english: 'Please' },
+                            { native: 'はい', romanized: 'Hai', english: 'Yes' },
+                            { native: 'いいえ', romanized: 'Iie', english: 'No' },
+                            { native: 'わかりました', romanized: 'Wakarimashita', english: 'I understand' }
+                        ]
+                    },
+                    {
+                        id: 'jp-numbers',
+                        title: 'Numbers 1-10',
+                        description: 'Learn to count in Japanese',
+                        phrases: [
+                            { native: '一', romanized: 'Ichi', english: 'One (1)' },
+                            { native: '二', romanized: 'Ni', english: 'Two (2)' },
+                            { native: '三', romanized: 'San', english: 'Three (3)' },
+                            { native: '四', romanized: 'Shi / Yon', english: 'Four (4)' },
+                            { native: '五', romanized: 'Go', english: 'Five (5)' },
+                            { native: '六', romanized: 'Roku', english: 'Six (6)' },
+                            { native: '七', romanized: 'Shichi / Nana', english: 'Seven (7)' },
+                            { native: '八', romanized: 'Hachi', english: 'Eight (8)' },
+                            { native: '九', romanized: 'Kyuu / Ku', english: 'Nine (9)' },
+                            { native: '十', romanized: 'Juu', english: 'Ten (10)' }
+                        ]
+                    }
+                ]
+            },
+            korean: {
+                name: 'Korean',
+                flag: '&#127472;&#127479;',
+                lessons: [
+                    {
+                        id: 'kr-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential Korean greetings',
+                        phrases: [
+                            { native: '안녕하세요', romanized: 'Annyeonghaseyo', english: 'Hello (formal)' },
+                            { native: '안녕', romanized: 'Annyeong', english: 'Hi (casual)' },
+                            { native: '좋은 아침이에요', romanized: 'Joeun achimieyo', english: 'Good morning' },
+                            { native: '안녕히 가세요', romanized: 'Annyeonghi gaseyo', english: 'Goodbye (to someone leaving)' },
+                            { native: '안녕히 계세요', romanized: 'Annyeonghi gyeseyo', english: 'Goodbye (to someone staying)' },
+                            { native: '잘 자요', romanized: 'Jal jayo', english: 'Good night' },
+                            { native: '만나서 반갑습니다', romanized: 'Mannaseo bangapseumnida', english: 'Nice to meet you' },
+                            { native: '또 봐요', romanized: 'Tto bwayo', english: 'See you again' }
+                        ]
+                    },
+                    {
+                        id: 'kr-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: '감사합니다', romanized: 'Gamsahamnida', english: 'Thank you (formal)' },
+                            { native: '고마워요', romanized: 'Gomawoyo', english: 'Thank you (casual)' },
+                            { native: '죄송합니다', romanized: 'Joesonghamnida', english: 'I am sorry (formal)' },
+                            { native: '미안해요', romanized: 'Mianhaeyo', english: 'Sorry (casual)' },
+                            { native: '네', romanized: 'Ne', english: 'Yes' },
+                            { native: '아니요', romanized: 'Aniyo', english: 'No' },
+                            { native: '잠시만요', romanized: 'Jamsimanyo', english: 'Just a moment' },
+                            { native: '알겠습니다', romanized: 'Algesseumnida', english: 'I understand' }
+                        ]
+                    }
+                ]
+            },
+            chinese: {
+                name: 'Chinese (Mandarin)',
+                flag: '&#127464;&#127475;',
+                lessons: [
+                    {
+                        id: 'cn-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential Chinese greetings',
+                        phrases: [
+                            { native: '你好', romanized: 'Nǐ hǎo', english: 'Hello' },
+                            { native: '您好', romanized: 'Nín hǎo', english: 'Hello (formal/respectful)' },
+                            { native: '早上好', romanized: 'Zǎoshang hǎo', english: 'Good morning' },
+                            { native: '下午好', romanized: 'Xiàwǔ hǎo', english: 'Good afternoon' },
+                            { native: '晚上好', romanized: 'Wǎnshàng hǎo', english: 'Good evening' },
+                            { native: '晚安', romanized: 'Wǎn ān', english: 'Good night' },
+                            { native: '再见', romanized: 'Zàijiàn', english: 'Goodbye' },
+                            { native: '拜拜', romanized: 'Bàibài', english: 'Bye bye' }
+                        ]
+                    },
+                    {
+                        id: 'cn-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: '谢谢', romanized: 'Xièxiè', english: 'Thank you' },
+                            { native: '不客气', romanized: 'Bù kèqì', english: 'You are welcome' },
+                            { native: '对不起', romanized: 'Duìbùqǐ', english: 'Sorry' },
+                            { native: '没关系', romanized: 'Méi guānxì', english: 'It is okay / No problem' },
+                            { native: '请', romanized: 'Qǐng', english: 'Please' },
+                            { native: '是', romanized: 'Shì', english: 'Yes' },
+                            { native: '不是', romanized: 'Bù shì', english: 'No' },
+                            { native: '我明白了', romanized: 'Wǒ míngbái le', english: 'I understand' }
+                        ]
+                    }
+                ]
+            },
+            spanish: {
+                name: 'Spanish',
+                flag: '&#127466;&#127480;',
+                lessons: [
+                    {
+                        id: 'es-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential Spanish greetings',
+                        phrases: [
+                            { native: 'Hola', romanized: 'OH-lah', english: 'Hello' },
+                            { native: 'Buenos días', romanized: 'BWEH-nohs DEE-ahs', english: 'Good morning' },
+                            { native: 'Buenas tardes', romanized: 'BWEH-nahs TAR-dehs', english: 'Good afternoon' },
+                            { native: 'Buenas noches', romanized: 'BWEH-nahs NOH-chehs', english: 'Good night' },
+                            { native: 'Adiós', romanized: 'ah-dee-OHS', english: 'Goodbye' },
+                            { native: 'Hasta luego', romanized: 'AHS-tah LWEH-goh', english: 'See you later' },
+                            { native: 'Mucho gusto', romanized: 'MOO-choh GOOS-toh', english: 'Nice to meet you' },
+                            { native: 'Bienvenido', romanized: 'byehn-beh-NEE-doh', english: 'Welcome' }
+                        ]
+                    },
+                    {
+                        id: 'es-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: 'Gracias', romanized: 'GRAH-syahs', english: 'Thank you' },
+                            { native: 'De nada', romanized: 'deh NAH-dah', english: 'You are welcome' },
+                            { native: 'Por favor', romanized: 'pohr fah-BOHR', english: 'Please' },
+                            { native: 'Lo siento', romanized: 'loh SYEHN-toh', english: 'I am sorry' },
+                            { native: 'Perdón', romanized: 'pehr-DOHN', english: 'Excuse me' },
+                            { native: 'Sí', romanized: 'see', english: 'Yes' },
+                            { native: 'No', romanized: 'noh', english: 'No' },
+                            { native: 'Entiendo', romanized: 'ehn-TYEHN-doh', english: 'I understand' }
+                        ]
+                    }
+                ]
+            },
+            french: {
+                name: 'French',
+                flag: '&#127467;&#127479;',
+                lessons: [
+                    {
+                        id: 'fr-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential French greetings',
+                        phrases: [
+                            { native: 'Bonjour', romanized: 'bohn-ZHOOR', english: 'Hello / Good day' },
+                            { native: 'Bonsoir', romanized: 'bohn-SWAHR', english: 'Good evening' },
+                            { native: 'Bonne nuit', romanized: 'buhn NWEE', english: 'Good night' },
+                            { native: 'Salut', romanized: 'sah-LOO', english: 'Hi (casual)' },
+                            { native: 'Au revoir', romanized: 'oh ruh-VWAHR', english: 'Goodbye' },
+                            { native: 'À bientôt', romanized: 'ah byaN-TOH', english: 'See you soon' },
+                            { native: 'Enchanté', romanized: 'ahn-shahn-TAY', english: 'Nice to meet you' },
+                            { native: 'Bienvenue', romanized: 'byaN-vuh-NOO', english: 'Welcome' }
+                        ]
+                    },
+                    {
+                        id: 'fr-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: 'Merci', romanized: 'mehr-SEE', english: 'Thank you' },
+                            { native: 'Merci beaucoup', romanized: 'mehr-SEE boh-KOO', english: 'Thank you very much' },
+                            { native: 'De rien', romanized: 'duh RYEHN', english: 'You are welcome' },
+                            { native: 'S\'il vous plaît', romanized: 'seel voo PLEH', english: 'Please (formal)' },
+                            { native: 'Excusez-moi', romanized: 'ehk-skoo-zay-MWAH', english: 'Excuse me' },
+                            { native: 'Pardon', romanized: 'pahr-DOHN', english: 'Sorry' },
+                            { native: 'Oui', romanized: 'wee', english: 'Yes' },
+                            { native: 'Non', romanized: 'nohn', english: 'No' }
+                        ]
+                    }
+                ]
+            },
+            german: {
+                name: 'German',
+                flag: '&#127465;&#127466;',
+                lessons: [
+                    {
+                        id: 'de-greetings',
+                        title: 'Basic Greetings',
+                        description: 'Learn essential German greetings',
+                        phrases: [
+                            { native: 'Hallo', romanized: 'HAH-loh', english: 'Hello' },
+                            { native: 'Guten Morgen', romanized: 'GOO-ten MOR-gen', english: 'Good morning' },
+                            { native: 'Guten Tag', romanized: 'GOO-ten tahk', english: 'Good day' },
+                            { native: 'Guten Abend', romanized: 'GOO-ten AH-bent', english: 'Good evening' },
+                            { native: 'Gute Nacht', romanized: 'GOO-teh nahkt', english: 'Good night' },
+                            { native: 'Auf Wiedersehen', romanized: 'owf VEE-der-zay-en', english: 'Goodbye' },
+                            { native: 'Tschüss', romanized: 'choos', english: 'Bye (casual)' },
+                            { native: 'Freut mich', romanized: 'froyt mikh', english: 'Nice to meet you' }
+                        ]
+                    },
+                    {
+                        id: 'de-common',
+                        title: 'Common Phrases',
+                        description: 'Essential everyday expressions',
+                        phrases: [
+                            { native: 'Danke', romanized: 'DAHN-keh', english: 'Thank you' },
+                            { native: 'Danke schön', romanized: 'DAHN-keh shurn', english: 'Thank you very much' },
+                            { native: 'Bitte', romanized: 'BIT-teh', english: 'Please / You are welcome' },
+                            { native: 'Entschuldigung', romanized: 'ent-SHOOL-di-goong', english: 'Excuse me / Sorry' },
+                            { native: 'Es tut mir leid', romanized: 'es toot meer lyt', english: 'I am sorry' },
+                            { native: 'Ja', romanized: 'yah', english: 'Yes' },
+                            { native: 'Nein', romanized: 'nyn', english: 'No' },
+                            { native: 'Ich verstehe', romanized: 'ikh fer-SHTAY-eh', english: 'I understand' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        let currentFilter = 'all';
+        let currentUser = null;
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            updateAuthNav(user);
+        });
+
+        function updateAuthNav(user) {
+            const authNav = document.getElementById('auth-nav');
+            if (user) {
+                authNav.innerHTML = `
+                    <a href="/dashboard.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Dashboard
+                    </a>
+                `;
+            } else {
+                authNav.innerHTML = `
+                    <a href="/login.html" class="text-muted-foreground hover:text-foreground transition-colors">Login</a>
+                    <a href="/register.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Get Started
+                    </a>
+                `;
+            }
+        }
+
+        function renderLessons() {
+            const grid = document.getElementById('lessons-grid');
+            let html = '';
+
+            Object.entries(lessonsData).forEach(([langKey, langData]) => {
+                if (currentFilter !== 'all' && currentFilter !== langKey) return;
+
+                langData.lessons.forEach(lesson => {
+                    html += `
+                        <div class="glass rounded-2xl p-6 hover:bg-card/90 transition-all duration-300 cursor-pointer lesson-card"
+                             data-lesson-id="${lesson.id}"
+                             data-lang="${langKey}">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-3xl">${langData.flag}</span>
+                                <span class="text-sm text-muted-foreground">${langData.name}</span>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">${lesson.title}</h3>
+                            <p class="text-muted-foreground mb-4">${lesson.description}</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-muted-foreground">${lesson.phrases.length} phrases</span>
+                                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            grid.innerHTML = html;
+
+            // Add click handlers
+            document.querySelectorAll('.lesson-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const lessonId = card.dataset.lessonId;
+                    const langKey = card.dataset.lang;
+                    openLessonModal(langKey, lessonId);
+                });
+            });
+        }
+
+        function openLessonModal(langKey, lessonId) {
+            const langData = lessonsData[langKey];
+            const lesson = langData.lessons.find(l => l.id === lessonId);
+            if (!lesson) return;
+
+            document.getElementById('modal-title').textContent = lesson.title;
+            document.getElementById('modal-language').innerHTML = `${langData.flag} ${langData.name}`;
+            document.getElementById('practice-link').href = `/practice.html?lang=${langKey}&lesson=${lessonId}`;
+
+            const content = document.getElementById('modal-content');
+            content.innerHTML = lesson.phrases.map(phrase => `
+                <div class="bg-secondary/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div class="flex-1">
+                        <p class="text-2xl font-bold mb-1">${phrase.native}</p>
+                        <p class="text-primary font-medium">${phrase.romanized}</p>
+                    </div>
+                    <div class="sm:text-right">
+                        <p class="text-foreground">${phrase.english}</p>
+                    </div>
+                    <button class="speak-btn p-2 rounded-lg hover:bg-secondary transition-colors" data-text="${phrase.native}" data-lang="${langKey}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+
+            // Add speak button handlers
+            content.querySelectorAll('.speak-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    speakText(btn.dataset.text, btn.dataset.lang);
+                });
+            });
+
+            document.getElementById('lesson-modal').classList.remove('hidden');
+
+            // Track lesson view in Firestore
+            if (currentUser) {
+                trackLessonView(lessonId, langKey);
+            }
+        }
+
+        async function trackLessonView(lessonId, langKey) {
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                await updateDoc(userRef, {
+                    viewedLessons: arrayUnion({
+                        lessonId,
+                        language: langKey,
+                        viewedAt: Timestamp.now()
+                    }),
+                    lastActive: Timestamp.now()
+                });
+            } catch (error) {
+                console.error('Error tracking lesson:', error);
+            }
+        }
+
+        function speakText(text, langKey) {
+            const langCodes = {
+                japanese: 'ja-JP',
+                korean: 'ko-KR',
+                chinese: 'zh-CN',
+                spanish: 'es-ES',
+                french: 'fr-FR',
+                german: 'de-DE'
+            };
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langCodes[langKey] || 'en-US';
+            utterance.rate = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.lang-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.lang-filter').forEach(b => {
+                    b.classList.remove('bg-primary', 'text-primary-foreground');
+                    b.classList.add('bg-secondary', 'text-foreground');
+                });
+                btn.classList.add('bg-primary', 'text-primary-foreground');
+                btn.classList.remove('bg-secondary', 'text-foreground');
+                
+                currentFilter = btn.dataset.lang;
+                renderLessons();
+            });
+        });
+
+        // Modal close handlers
+        document.getElementById('close-modal').addEventListener('click', () => {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        });
+        document.getElementById('close-modal-btn').addEventListener('click', () => {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        });
+        document.getElementById('modal-backdrop').addEventListener('click', () => {
+            document.getElementById('lesson-modal').classList.add('hidden');
+        });
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Initial render
+        renderLessons();
+    </script>
 </body>
 </html>

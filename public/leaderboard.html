@@ -52,126 +52,67 @@
 
             <!-- Tabs -->
             <div class="flex gap-4 mb-8 border-b border-border">
-                <button class="px-4 py-3 font-semibold text-primary border-b-2 border-primary">This Month</button>
-                <button class="px-4 py-3 font-semibold text-muted-foreground hover:text-foreground transition-colors">All Time</button>
+                <button id="tab-monthly" class="px-4 py-3 font-semibold text-primary border-b-2 border-primary">This Month</button>
+                <button id="tab-alltime" class="px-4 py-3 font-semibold text-muted-foreground hover:text-foreground transition-colors border-b-2 border-transparent">All Time</button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading-state" class="glass rounded-2xl p-12 text-center">
+                <div class="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+                <p class="text-muted-foreground">Loading leaderboard...</p>
             </div>
 
             <!-- Leaderboard Table -->
-            <div class="glass rounded-2xl overflow-hidden">
+            <div id="leaderboard-container" class="glass rounded-2xl overflow-hidden hidden">
                 <table class="w-full">
                     <thead class="bg-secondary/50 border-b border-border">
                         <tr>
                             <th class="text-left px-6 py-4 font-semibold">Rank</th>
                             <th class="text-left px-6 py-4 font-semibold">User</th>
                             <th class="text-right px-6 py-4 font-semibold">XP Points</th>
-                            <th class="text-right px-6 py-4 font-semibold">Streak</th>
+                            <th class="text-right px-6 py-4 font-semibold hidden sm:table-cell">Streak</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr class="border-b border-border hover:bg-secondary/30 transition-colors bg-primary/5">
-                            <td class="px-6 py-4 text-2xl font-bold gradient-text">#1</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">🥇</div>
-                                    <span class="font-semibold">Your Name</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">5,340</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-accent/20 text-accent">15 days 🔥</span>
-                            </td>
-                        </tr>
-
-                        <tr class="border-b border-border hover:bg-secondary/30 transition-colors">
-                            <td class="px-6 py-4 text-2xl font-bold text-muted-foreground">#2</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">🥈</div>
-                                    <span class="font-semibold">Alex Johnson</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">5,120</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-secondary/50">12 days</span>
-                            </td>
-                        </tr>
-
-                        <tr class="border-b border-border hover:bg-secondary/30 transition-colors">
-                            <td class="px-6 py-4 text-2xl font-bold text-muted-foreground">#3</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-destructive/20 flex items-center justify-center">🥉</div>
-                                    <span class="font-semibold">Maria Rodriguez</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">4,890</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-secondary/50">9 days</span>
-                            </td>
-                        </tr>
-
-                        <tr class="border-b border-border hover:bg-secondary/30 transition-colors">
-                            <td class="px-6 py-4 text-muted-foreground font-semibold">#4</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center">👤</div>
-                                    <span>Chen Wei</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">4,650</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-secondary/50">7 days</span>
-                            </td>
-                        </tr>
-
-                        <tr class="border-b border-border hover:bg-secondary/30 transition-colors">
-                            <td class="px-6 py-4 text-muted-foreground font-semibold">#5</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center">👤</div>
-                                    <span>Sophie Dupont</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">4,420</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-secondary/50">5 days</span>
-                            </td>
-                        </tr>
-
-                        <tr class="hover:bg-secondary/30 transition-colors">
-                            <td class="px-6 py-4 text-muted-foreground font-semibold">#6</td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-full bg-muted flex items-center justify-center">👤</div>
-                                    <span>Marco Rossi</span>
-                                </div>
-                            </td>
-                            <td class="px-6 py-4 text-right font-semibold">4,200</td>
-                            <td class="px-6 py-4 text-right">
-                                <span class="px-3 py-1 rounded-full bg-secondary/50">3 days</span>
-                            </td>
-                        </tr>
+                    <tbody id="leaderboard-body">
+                        <!-- Dynamic content loaded here -->
                     </tbody>
                 </table>
             </div>
 
+            <!-- Empty State -->
+            <div id="empty-state" class="glass rounded-2xl p-12 text-center hidden">
+                <div class="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold mb-2">No Learners Yet</h3>
+                <p class="text-muted-foreground mb-6">Be the first to start learning and appear on the leaderboard!</p>
+                <a href="/languages.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold">
+                    Start Learning
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                    </svg>
+                </a>
+            </div>
+
             <!-- Stats Summary -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
-                <div class="glass rounded-2xl p-6 text-center">
-                    <p class="text-sm text-muted-foreground mb-2">Total Players</p>
-                    <p class="text-3xl font-bold gradient-text">12,453</p>
+            <div id="stats-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-8 hidden">
+                <div class="glass rounded-2xl p-4 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-muted-foreground mb-2">Total Players</p>
+                    <p id="total-players" class="text-2xl sm:text-3xl font-bold gradient-text">0</p>
                 </div>
-                <div class="glass rounded-2xl p-6 text-center">
-                    <p class="text-sm text-muted-foreground mb-2">Active This Month</p>
-                    <p class="text-3xl font-bold gradient-text">4,821</p>
+                <div class="glass rounded-2xl p-4 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-muted-foreground mb-2">Active This Month</p>
+                    <p id="active-players" class="text-2xl sm:text-3xl font-bold gradient-text">0</p>
                 </div>
-                <div class="glass rounded-2xl p-6 text-center">
-                    <p class="text-sm text-muted-foreground mb-2">Your Rank</p>
-                    <p class="text-3xl font-bold gradient-text">#1</p>
+                <div class="glass rounded-2xl p-4 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-muted-foreground mb-2">Your Rank</p>
+                    <p id="your-rank" class="text-2xl sm:text-3xl font-bold gradient-text">--</p>
                 </div>
-                <div class="glass rounded-2xl p-6 text-center">
-                    <p class="text-sm text-muted-foreground mb-2">Your Percentile</p>
-                    <p class="text-3xl font-bold gradient-text">Top 1%</p>
+                <div class="glass rounded-2xl p-4 sm:p-6 text-center">
+                    <p class="text-xs sm:text-sm text-muted-foreground mb-2">Your XP</p>
+                    <p id="your-xp" class="text-2xl sm:text-3xl font-bold gradient-text">0</p>
                 </div>
             </div>
         </div>
@@ -186,6 +127,202 @@
         </div>
     </footer>
 
-    <script src="/js/navbar.js"></script>
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, collection, query, orderBy, limit, getDocs, where, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA123456789",
+            authDomain: "speaksmart3.firebaseapp.com",
+            projectId: "speaksmart3",
+            storageBucket: "speaksmart3.firebasestorage.app",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentTab = 'monthly';
+        let currentUserId = null;
+
+        // DOM Elements
+        const loadingState = document.getElementById('loading-state');
+        const leaderboardContainer = document.getElementById('leaderboard-container');
+        const leaderboardBody = document.getElementById('leaderboard-body');
+        const emptyState = document.getElementById('empty-state');
+        const statsContainer = document.getElementById('stats-container');
+        const tabMonthly = document.getElementById('tab-monthly');
+        const tabAlltime = document.getElementById('tab-alltime');
+
+        // Tab switching
+        tabMonthly.addEventListener('click', () => {
+            currentTab = 'monthly';
+            tabMonthly.classList.add('text-primary', 'border-primary');
+            tabMonthly.classList.remove('text-muted-foreground', 'border-transparent');
+            tabAlltime.classList.remove('text-primary', 'border-primary');
+            tabAlltime.classList.add('text-muted-foreground', 'border-transparent');
+            loadLeaderboard();
+        });
+
+        tabAlltime.addEventListener('click', () => {
+            currentTab = 'alltime';
+            tabAlltime.classList.add('text-primary', 'border-primary');
+            tabAlltime.classList.remove('text-muted-foreground', 'border-transparent');
+            tabMonthly.classList.remove('text-primary', 'border-primary');
+            tabMonthly.classList.add('text-muted-foreground', 'border-transparent');
+            loadLeaderboard();
+        });
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            currentUserId = user ? user.uid : null;
+            updateAuthNav(user);
+            loadLeaderboard();
+        });
+
+        function updateAuthNav(user) {
+            const authNav = document.getElementById('auth-nav');
+            if (user) {
+                authNav.innerHTML = `
+                    <a href="/dashboard.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Dashboard
+                    </a>
+                `;
+            } else {
+                authNav.innerHTML = `
+                    <a href="/login.html" class="text-muted-foreground hover:text-foreground transition-colors">Login</a>
+                    <a href="/register.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Get Started
+                    </a>
+                `;
+            }
+        }
+
+        async function loadLeaderboard() {
+            loadingState.classList.remove('hidden');
+            leaderboardContainer.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            statsContainer.classList.add('hidden');
+
+            try {
+                let q;
+                if (currentTab === 'monthly') {
+                    // Get start of current month
+                    const now = new Date();
+                    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+                    q = query(
+                        collection(db, 'leaderboard'),
+                        where('lastActive', '>=', Timestamp.fromDate(startOfMonth)),
+                        orderBy('lastActive', 'desc'),
+                        orderBy('xp', 'desc'),
+                        limit(50)
+                    );
+                } else {
+                    q = query(
+                        collection(db, 'leaderboard'),
+                        orderBy('xp', 'desc'),
+                        limit(50)
+                    );
+                }
+
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    loadingState.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                const users = [];
+                snapshot.forEach((doc) => {
+                    users.push({ id: doc.id, ...doc.data() });
+                });
+
+                // Sort by XP
+                users.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+
+                renderLeaderboard(users);
+                renderStats(users);
+
+                loadingState.classList.add('hidden');
+                leaderboardContainer.classList.remove('hidden');
+                statsContainer.classList.remove('hidden');
+
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+        }
+
+        function renderLeaderboard(users) {
+            leaderboardBody.innerHTML = users.map((user, index) => {
+                const rank = index + 1;
+                const isCurrentUser = user.id === currentUserId;
+                const medal = rank === 1 ? '&#129351;' : rank === 2 ? '&#129352;' : rank === 3 ? '&#129353;' : '';
+                const avatarBg = rank === 1 ? 'bg-primary/20' : rank === 2 ? 'bg-accent/20' : rank === 3 ? 'bg-destructive/20' : 'bg-muted';
+                
+                return `
+                    <tr class="border-b border-border hover:bg-secondary/30 transition-colors ${isCurrentUser ? 'bg-primary/5' : ''}">
+                        <td class="px-4 sm:px-6 py-4 ${rank <= 3 ? 'text-xl sm:text-2xl font-bold gradient-text' : 'text-muted-foreground font-semibold'}">
+                            #${rank}
+                        </td>
+                        <td class="px-4 sm:px-6 py-4">
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-full ${avatarBg} flex items-center justify-center text-sm sm:text-base">
+                                    ${medal || (user.photoURL ? `<img src="${user.photoURL}" class="w-6 h-6 sm:w-8 sm:h-8 rounded-full object-cover">` : '&#128100;')}
+                                </div>
+                                <span class="${isCurrentUser ? 'font-semibold' : ''} text-sm sm:text-base truncate max-w-[120px] sm:max-w-none">${user.displayName || 'Anonymous'}</span>
+                                ${isCurrentUser ? '<span class="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary hidden sm:inline">You</span>' : ''}
+                            </div>
+                        </td>
+                        <td class="px-4 sm:px-6 py-4 text-right font-semibold text-sm sm:text-base">${(user.xp || 0).toLocaleString()}</td>
+                        <td class="px-4 sm:px-6 py-4 text-right hidden sm:table-cell">
+                            <span class="px-3 py-1 rounded-full ${(user.streak || 0) >= 7 ? 'bg-accent/20 text-accent' : 'bg-secondary/50'}">
+                                ${user.streak || 0} days ${(user.streak || 0) >= 7 ? '&#128293;' : ''}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderStats(users) {
+            const totalPlayers = users.length;
+            const activePlayers = users.filter(u => {
+                if (!u.lastActive) return false;
+                const lastActive = u.lastActive.toDate ? u.lastActive.toDate() : new Date(u.lastActive);
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                return lastActive > thirtyDaysAgo;
+            }).length;
+
+            let yourRank = '--';
+            let yourXp = 0;
+
+            if (currentUserId) {
+                const userIndex = users.findIndex(u => u.id === currentUserId);
+                if (userIndex !== -1) {
+                    yourRank = `#${userIndex + 1}`;
+                    yourXp = users[userIndex].xp || 0;
+                }
+            }
+
+            document.getElementById('total-players').textContent = totalPlayers.toLocaleString();
+            document.getElementById('active-players').textContent = activePlayers.toLocaleString();
+            document.getElementById('your-rank').textContent = yourRank;
+            document.getElementById('your-xp').textContent = yourXp.toLocaleString();
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+    </script>
 </body>
 </html>

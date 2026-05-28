@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice - SPEAKSMART</title>
+    <meta name="description" content="Practice pronunciation with native text, romanization, and translations.">
+    <link rel="stylesheet" href="/styles/globals.css">
+</head>
+<body class="font-sans antialiased min-h-screen bg-background text-foreground">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="/" class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center glow-sm">
+                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold gradient-text">SPEAKSMART</span>
+                </a>
+
+                <div class="hidden md:flex items-center gap-6">
+                    <a href="/languages.html" class="text-muted-foreground hover:text-foreground transition-colors">Languages</a>
+                    <a href="/lessons.html" class="text-muted-foreground hover:text-foreground transition-colors">Lessons</a>
+                    <a href="/leaderboard.html" class="text-muted-foreground hover:text-foreground transition-colors">Leaderboard</a>
+                    <div id="auth-nav" class="flex items-center gap-3"></div>
+                </div>
+
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-secondary transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden glass border-t border-border">
+            <div class="px-4 py-4 space-y-3">
+                <a href="/languages.html" class="block px-3 py-2 rounded-lg hover:bg-secondary transition-colors">Languages</a>
+                <a href="/lessons.html" class="block px-3 py-2 rounded-lg hover:bg-secondary transition-colors">Lessons</a>
+                <a href="/leaderboard.html" class="block px-3 py-2 rounded-lg hover:bg-secondary transition-colors">Leaderboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="min-h-screen pt-24 pb-12 px-4">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div id="practice-header" class="mb-8 text-center">
+                <div id="language-flag" class="text-5xl mb-4"></div>
+                <h1 id="practice-title" class="text-3xl sm:text-4xl font-bold mb-2"></h1>
+                <p id="practice-subtitle" class="text-lg text-muted-foreground"></p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm text-muted-foreground mb-2">
+                    <span>Progress</span>
+                    <span id="progress-text">0 / 0</span>
+                </div>
+                <div class="h-3 bg-secondary rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-accent transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Practice Card -->
+            <div id="practice-card" class="glass rounded-2xl p-6 sm:p-8 mb-8">
+                <!-- Native Text -->
+                <div class="text-center mb-6">
+                    <p id="native-text" class="text-4xl sm:text-5xl font-bold mb-4"></p>
+                    <p id="romanized-text" class="text-xl sm:text-2xl text-primary font-medium mb-2"></p>
+                    <p id="english-text" class="text-lg text-muted-foreground"></p>
+                </div>
+
+                <!-- Listen Button -->
+                <div class="flex justify-center mb-8">
+                    <button id="listen-btn" class="flex items-center gap-3 px-6 py-3 rounded-xl bg-primary/20 text-primary hover:bg-primary/30 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        </svg>
+                        <span>Listen to Pronunciation</span>
+                    </button>
+                </div>
+
+                <!-- Record Section -->
+                <div class="space-y-4">
+                    <p class="text-center text-muted-foreground">Now try saying it yourself:</p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button id="record-btn" class="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors">
+                            <svg id="mic-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                            </svg>
+                            <span id="record-text">Start Recording</span>
+                        </button>
+                    </div>
+
+                    <!-- Result Display -->
+                    <div id="result-container" class="hidden mt-6 p-4 rounded-xl bg-secondary/50">
+                        <p class="text-center text-sm text-muted-foreground mb-2">Your pronunciation:</p>
+                        <p id="result-text" class="text-center text-xl font-semibold"></p>
+                        <div id="score-display" class="mt-4 text-center">
+                            <span class="text-3xl font-bold" id="score-value"></span>
+                            <span class="text-muted-foreground">/ 100</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex gap-4">
+                <button id="prev-btn" class="flex-1 px-6 py-3 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 transition-colors font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                    Previous
+                </button>
+                <button id="next-btn" class="flex-1 px-6 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold">
+                    Next
+                </button>
+            </div>
+
+            <!-- Complete Section -->
+            <div id="complete-section" class="hidden glass rounded-2xl p-8 text-center">
+                <div class="text-6xl mb-4">&#127881;</div>
+                <h2 class="text-3xl font-bold mb-4">Lesson Complete!</h2>
+                <p class="text-muted-foreground mb-6">Great job practicing your pronunciation.</p>
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-secondary/50 rounded-xl p-4">
+                        <p class="text-sm text-muted-foreground">Phrases Practiced</p>
+                        <p id="total-phrases" class="text-3xl font-bold gradient-text">0</p>
+                    </div>
+                    <div class="bg-secondary/50 rounded-xl p-4">
+                        <p class="text-sm text-muted-foreground">XP Earned</p>
+                        <p id="xp-earned" class="text-3xl font-bold gradient-text">0</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="/lessons.html" class="flex-1 px-6 py-3 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 transition-colors font-semibold text-center">
+                        Back to Lessons
+                    </a>
+                    <button id="restart-btn" class="flex-1 px-6 py-3 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-semibold">
+                        Practice Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-border bg-card/50 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="text-sm text-muted-foreground">
+                2026 SPEAKSMART. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, increment, Timestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA123456789",
+            authDomain: "speaksmart3.firebaseapp.com",
+            projectId: "speaksmart3",
+            storageBucket: "speaksmart3.firebasestorage.app",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // All language data
+        const languageData = {
+            japanese: {
+                name: 'Japanese',
+                flag: '&#127471;&#127477;',
+                code: 'ja-JP',
+                lessons: {
+                    'jp-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: 'おはようございます', romanized: 'Ohayou gozaimasu', english: 'Good morning (formal)' },
+                            { native: 'おはよう', romanized: 'Ohayou', english: 'Good morning (casual)' },
+                            { native: 'こんにちは', romanized: 'Konnichiwa', english: 'Hello / Good afternoon' },
+                            { native: 'こんばんは', romanized: 'Konbanwa', english: 'Good evening' },
+                            { native: 'おやすみなさい', romanized: 'Oyasuminasai', english: 'Good night' },
+                            { native: 'さようなら', romanized: 'Sayounara', english: 'Goodbye' },
+                            { native: 'またね', romanized: 'Mata ne', english: 'See you later' },
+                            { native: 'はじめまして', romanized: 'Hajimemashite', english: 'Nice to meet you' }
+                        ]
+                    },
+                    'jp-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: 'ありがとうございます', romanized: 'Arigatou gozaimasu', english: 'Thank you (formal)' },
+                            { native: 'ありがとう', romanized: 'Arigatou', english: 'Thank you (casual)' },
+                            { native: 'すみません', romanized: 'Sumimasen', english: 'Excuse me / Sorry' },
+                            { native: 'ごめんなさい', romanized: 'Gomen nasai', english: 'I am sorry' },
+                            { native: 'お願いします', romanized: 'Onegaishimasu', english: 'Please' },
+                            { native: 'はい', romanized: 'Hai', english: 'Yes' },
+                            { native: 'いいえ', romanized: 'Iie', english: 'No' },
+                            { native: 'わかりました', romanized: 'Wakarimashita', english: 'I understand' }
+                        ]
+                    },
+                    'jp-numbers': {
+                        title: 'Numbers 1-10',
+                        phrases: [
+                            { native: '一', romanized: 'Ichi', english: 'One (1)' },
+                            { native: '二', romanized: 'Ni', english: 'Two (2)' },
+                            { native: '三', romanized: 'San', english: 'Three (3)' },
+                            { native: '四', romanized: 'Shi / Yon', english: 'Four (4)' },
+                            { native: '五', romanized: 'Go', english: 'Five (5)' },
+                            { native: '六', romanized: 'Roku', english: 'Six (6)' },
+                            { native: '七', romanized: 'Shichi / Nana', english: 'Seven (7)' },
+                            { native: '八', romanized: 'Hachi', english: 'Eight (8)' },
+                            { native: '九', romanized: 'Kyuu / Ku', english: 'Nine (9)' },
+                            { native: '十', romanized: 'Juu', english: 'Ten (10)' }
+                        ]
+                    },
+                    'default': {
+                        title: 'Japanese Practice',
+                        phrases: [
+                            { native: 'おはようございます', romanized: 'Ohayou gozaimasu', english: 'Good morning' },
+                            { native: 'こんにちは', romanized: 'Konnichiwa', english: 'Hello' },
+                            { native: 'ありがとう', romanized: 'Arigatou', english: 'Thank you' },
+                            { native: 'すみません', romanized: 'Sumimasen', english: 'Excuse me' },
+                            { native: 'さようなら', romanized: 'Sayounara', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            korean: {
+                name: 'Korean',
+                flag: '&#127472;&#127479;',
+                code: 'ko-KR',
+                lessons: {
+                    'kr-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: '안녕하세요', romanized: 'Annyeonghaseyo', english: 'Hello (formal)' },
+                            { native: '안녕', romanized: 'Annyeong', english: 'Hi (casual)' },
+                            { native: '좋은 아침이에요', romanized: 'Joeun achimieyo', english: 'Good morning' },
+                            { native: '안녕히 가세요', romanized: 'Annyeonghi gaseyo', english: 'Goodbye (to someone leaving)' },
+                            { native: '안녕히 계세요', romanized: 'Annyeonghi gyeseyo', english: 'Goodbye (to someone staying)' },
+                            { native: '잘 자요', romanized: 'Jal jayo', english: 'Good night' },
+                            { native: '만나서 반갑습니다', romanized: 'Mannaseo bangapseumnida', english: 'Nice to meet you' }
+                        ]
+                    },
+                    'kr-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: '감사합니다', romanized: 'Gamsahamnida', english: 'Thank you (formal)' },
+                            { native: '고마워요', romanized: 'Gomawoyo', english: 'Thank you (casual)' },
+                            { native: '죄송합니다', romanized: 'Joesonghamnida', english: 'I am sorry (formal)' },
+                            { native: '네', romanized: 'Ne', english: 'Yes' },
+                            { native: '아니요', romanized: 'Aniyo', english: 'No' },
+                            { native: '알겠습니다', romanized: 'Algesseumnida', english: 'I understand' }
+                        ]
+                    },
+                    'default': {
+                        title: 'Korean Practice',
+                        phrases: [
+                            { native: '안녕하세요', romanized: 'Annyeonghaseyo', english: 'Hello' },
+                            { native: '감사합니다', romanized: 'Gamsahamnida', english: 'Thank you' },
+                            { native: '죄송합니다', romanized: 'Joesonghamnida', english: 'I am sorry' },
+                            { native: '안녕히 가세요', romanized: 'Annyeonghi gaseyo', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            chinese: {
+                name: 'Chinese (Mandarin)',
+                flag: '&#127464;&#127475;',
+                code: 'zh-CN',
+                lessons: {
+                    'cn-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: '你好', romanized: 'Nǐ hǎo', english: 'Hello' },
+                            { native: '您好', romanized: 'Nín hǎo', english: 'Hello (formal)' },
+                            { native: '早上好', romanized: 'Zǎoshang hǎo', english: 'Good morning' },
+                            { native: '晚上好', romanized: 'Wǎnshàng hǎo', english: 'Good evening' },
+                            { native: '晚安', romanized: 'Wǎn ān', english: 'Good night' },
+                            { native: '再见', romanized: 'Zàijiàn', english: 'Goodbye' }
+                        ]
+                    },
+                    'cn-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: '谢谢', romanized: 'Xièxiè', english: 'Thank you' },
+                            { native: '不客气', romanized: 'Bù kèqì', english: 'You are welcome' },
+                            { native: '对不起', romanized: 'Duìbùqǐ', english: 'Sorry' },
+                            { native: '请', romanized: 'Qǐng', english: 'Please' },
+                            { native: '是', romanized: 'Shì', english: 'Yes' },
+                            { native: '不是', romanized: 'Bù shì', english: 'No' }
+                        ]
+                    },
+                    'default': {
+                        title: 'Chinese Practice',
+                        phrases: [
+                            { native: '你好', romanized: 'Nǐ hǎo', english: 'Hello' },
+                            { native: '谢谢', romanized: 'Xièxiè', english: 'Thank you' },
+                            { native: '对不起', romanized: 'Duìbùqǐ', english: 'Sorry' },
+                            { native: '再见', romanized: 'Zàijiàn', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            spanish: {
+                name: 'Spanish',
+                flag: '&#127466;&#127480;',
+                code: 'es-ES',
+                lessons: {
+                    'es-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: 'Hola', romanized: 'OH-lah', english: 'Hello' },
+                            { native: 'Buenos días', romanized: 'BWEH-nohs DEE-ahs', english: 'Good morning' },
+                            { native: 'Buenas tardes', romanized: 'BWEH-nahs TAR-dehs', english: 'Good afternoon' },
+                            { native: 'Buenas noches', romanized: 'BWEH-nahs NOH-chehs', english: 'Good night' },
+                            { native: 'Adiós', romanized: 'ah-dee-OHS', english: 'Goodbye' },
+                            { native: 'Hasta luego', romanized: 'AHS-tah LWEH-goh', english: 'See you later' },
+                            { native: 'Mucho gusto', romanized: 'MOO-choh GOOS-toh', english: 'Nice to meet you' }
+                        ]
+                    },
+                    'es-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: 'Gracias', romanized: 'GRAH-syahs', english: 'Thank you' },
+                            { native: 'De nada', romanized: 'deh NAH-dah', english: 'You are welcome' },
+                            { native: 'Por favor', romanized: 'pohr fah-BOHR', english: 'Please' },
+                            { native: 'Lo siento', romanized: 'loh SYEHN-toh', english: 'I am sorry' },
+                            { native: 'Sí', romanized: 'see', english: 'Yes' },
+                            { native: 'No', romanized: 'noh', english: 'No' }
+                        ]
+                    },
+                    'default': {
+                        title: 'Spanish Practice',
+                        phrases: [
+                            { native: 'Hola', romanized: 'OH-lah', english: 'Hello' },
+                            { native: 'Gracias', romanized: 'GRAH-syahs', english: 'Thank you' },
+                            { native: 'Por favor', romanized: 'pohr fah-BOHR', english: 'Please' },
+                            { native: 'Adiós', romanized: 'ah-dee-OHS', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            french: {
+                name: 'French',
+                flag: '&#127467;&#127479;',
+                code: 'fr-FR',
+                lessons: {
+                    'fr-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: 'Bonjour', romanized: 'bohn-ZHOOR', english: 'Hello / Good day' },
+                            { native: 'Bonsoir', romanized: 'bohn-SWAHR', english: 'Good evening' },
+                            { native: 'Bonne nuit', romanized: 'buhn NWEE', english: 'Good night' },
+                            { native: 'Salut', romanized: 'sah-LOO', english: 'Hi (casual)' },
+                            { native: 'Au revoir', romanized: 'oh ruh-VWAHR', english: 'Goodbye' },
+                            { native: 'Enchanté', romanized: 'ahn-shahn-TAY', english: 'Nice to meet you' }
+                        ]
+                    },
+                    'fr-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: 'Merci', romanized: 'mehr-SEE', english: 'Thank you' },
+                            { native: 'Merci beaucoup', romanized: 'mehr-SEE boh-KOO', english: 'Thank you very much' },
+                            { native: 'De rien', romanized: 'duh RYEHN', english: 'You are welcome' },
+                            { native: 'S\'il vous plaît', romanized: 'seel voo PLEH', english: 'Please (formal)' },
+                            { native: 'Oui', romanized: 'wee', english: 'Yes' },
+                            { native: 'Non', romanized: 'nohn', english: 'No' }
+                        ]
+                    },
+                    'default': {
+                        title: 'French Practice',
+                        phrases: [
+                            { native: 'Bonjour', romanized: 'bohn-ZHOOR', english: 'Hello' },
+                            { native: 'Merci', romanized: 'mehr-SEE', english: 'Thank you' },
+                            { native: 'Au revoir', romanized: 'oh ruh-VWAHR', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            german: {
+                name: 'German',
+                flag: '&#127465;&#127466;',
+                code: 'de-DE',
+                lessons: {
+                    'de-greetings': {
+                        title: 'Basic Greetings',
+                        phrases: [
+                            { native: 'Hallo', romanized: 'HAH-loh', english: 'Hello' },
+                            { native: 'Guten Morgen', romanized: 'GOO-ten MOR-gen', english: 'Good morning' },
+                            { native: 'Guten Tag', romanized: 'GOO-ten tahk', english: 'Good day' },
+                            { native: 'Guten Abend', romanized: 'GOO-ten AH-bent', english: 'Good evening' },
+                            { native: 'Gute Nacht', romanized: 'GOO-teh nahkt', english: 'Good night' },
+                            { native: 'Auf Wiedersehen', romanized: 'owf VEE-der-zay-en', english: 'Goodbye' },
+                            { native: 'Tschüss', romanized: 'choos', english: 'Bye (casual)' }
+                        ]
+                    },
+                    'de-common': {
+                        title: 'Common Phrases',
+                        phrases: [
+                            { native: 'Danke', romanized: 'DAHN-keh', english: 'Thank you' },
+                            { native: 'Danke schön', romanized: 'DAHN-keh shurn', english: 'Thank you very much' },
+                            { native: 'Bitte', romanized: 'BIT-teh', english: 'Please / You are welcome' },
+                            { native: 'Entschuldigung', romanized: 'ent-SHOOL-di-goong', english: 'Excuse me' },
+                            { native: 'Ja', romanized: 'yah', english: 'Yes' },
+                            { native: 'Nein', romanized: 'nyn', english: 'No' }
+                        ]
+                    },
+                    'default': {
+                        title: 'German Practice',
+                        phrases: [
+                            { native: 'Hallo', romanized: 'HAH-loh', english: 'Hello' },
+                            { native: 'Danke', romanized: 'DAHN-keh', english: 'Thank you' },
+                            { native: 'Auf Wiedersehen', romanized: 'owf VEE-der-zay-en', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            italian: {
+                name: 'Italian',
+                flag: '&#127470;&#127481;',
+                code: 'it-IT',
+                lessons: {
+                    'default': {
+                        title: 'Italian Practice',
+                        phrases: [
+                            { native: 'Ciao', romanized: 'CHOW', english: 'Hello / Bye' },
+                            { native: 'Buongiorno', romanized: 'bwohn-JOHR-noh', english: 'Good morning' },
+                            { native: 'Buonasera', romanized: 'bwoh-nah-SEH-rah', english: 'Good evening' },
+                            { native: 'Grazie', romanized: 'GRAH-tsyeh', english: 'Thank you' },
+                            { native: 'Prego', romanized: 'PREH-goh', english: 'You are welcome' },
+                            { native: 'Arrivederci', romanized: 'ahr-ree-veh-DEHR-chee', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            },
+            english: {
+                name: 'English',
+                flag: '&#127482;&#127480;',
+                code: 'en-US',
+                lessons: {
+                    'default': {
+                        title: 'English Practice',
+                        phrases: [
+                            { native: 'Hello', romanized: 'heh-LOH', english: 'Hello' },
+                            { native: 'Good morning', romanized: 'gud MOR-ning', english: 'Good morning' },
+                            { native: 'Thank you', romanized: 'THANK yoo', english: 'Thank you' },
+                            { native: 'Please', romanized: 'pleez', english: 'Please' },
+                            { native: 'Goodbye', romanized: 'gud-BYE', english: 'Goodbye' }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // State
+        let currentUser = null;
+        let currentLanguage = 'japanese';
+        let currentLesson = 'default';
+        let currentPhrases = [];
+        let currentIndex = 0;
+        let isRecording = false;
+        let recognition = null;
+        let totalXpEarned = 0;
+
+        // DOM Elements
+        const languageFlag = document.getElementById('language-flag');
+        const practiceTitle = document.getElementById('practice-title');
+        const practiceSubtitle = document.getElementById('practice-subtitle');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const nativeText = document.getElementById('native-text');
+        const romanizedText = document.getElementById('romanized-text');
+        const englishText = document.getElementById('english-text');
+        const listenBtn = document.getElementById('listen-btn');
+        const recordBtn = document.getElementById('record-btn');
+        const recordText = document.getElementById('record-text');
+        const resultContainer = document.getElementById('result-container');
+        const resultText = document.getElementById('result-text');
+        const scoreValue = document.getElementById('score-value');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const practiceCard = document.getElementById('practice-card');
+        const completeSection = document.getElementById('complete-section');
+
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = urlParams.get('lang') || 'japanese';
+        const lessonParam = urlParams.get('lesson') || 'default';
+
+        // Initialize
+        function init() {
+            currentLanguage = langParam;
+            currentLesson = lessonParam;
+
+            const langData = languageData[currentLanguage];
+            if (!langData) {
+                window.location.href = '/languages.html';
+                return;
+            }
+
+            const lessonData = langData.lessons[currentLesson] || langData.lessons['default'];
+            currentPhrases = lessonData.phrases;
+
+            // Update header
+            languageFlag.innerHTML = langData.flag;
+            practiceTitle.textContent = lessonData.title;
+            practiceSubtitle.textContent = `${langData.name} - ${currentPhrases.length} phrases`;
+
+            // Setup speech recognition
+            setupSpeechRecognition();
+
+            // Display first phrase
+            updateDisplay();
+        }
+
+        function setupSpeechRecognition() {
+            if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = languageData[currentLanguage].code;
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    const confidence = event.results[0][0].confidence;
+                    showResult(transcript, confidence);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    stopRecording();
+                };
+
+                recognition.onend = () => {
+                    stopRecording();
+                };
+            }
+        }
+
+        function updateDisplay() {
+            if (currentIndex >= currentPhrases.length) {
+                showCompletion();
+                return;
+            }
+
+            const phrase = currentPhrases[currentIndex];
+            nativeText.textContent = phrase.native;
+            romanizedText.textContent = phrase.romanized;
+            englishText.textContent = phrase.english;
+
+            // Update progress
+            const progress = ((currentIndex + 1) / currentPhrases.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${currentIndex + 1} / ${currentPhrases.length}`;
+
+            // Update button states
+            prevBtn.disabled = currentIndex === 0;
+
+            // Hide result container
+            resultContainer.classList.add('hidden');
+        }
+
+        function speakCurrentPhrase() {
+            const phrase = currentPhrases[currentIndex];
+            const utterance = new SpeechSynthesisUtterance(phrase.native);
+            utterance.lang = languageData[currentLanguage].code;
+            utterance.rate = 0.8;
+            speechSynthesis.speak(utterance);
+        }
+
+        function startRecording() {
+            if (!recognition) {
+                alert('Speech recognition is not supported in your browser. Please use Chrome or Edge.');
+                return;
+            }
+
+            isRecording = true;
+            recordBtn.classList.add('recording');
+            recordText.textContent = 'Stop Recording';
+            recognition.start();
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            recordBtn.classList.remove('recording');
+            recordText.textContent = 'Start Recording';
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+            }
+        }
+
+        function showResult(transcript, confidence) {
+            resultContainer.classList.remove('hidden');
+            resultText.textContent = transcript;
+
+            // Calculate score based on similarity and confidence
+            const phrase = currentPhrases[currentIndex];
+            const similarity = calculateSimilarity(transcript.toLowerCase(), phrase.native.toLowerCase());
+            const score = Math.round((similarity * 0.7 + confidence * 0.3) * 100);
+
+            scoreValue.textContent = score;
+
+            // Color based on score
+            if (score >= 80) {
+                scoreValue.className = 'text-3xl font-bold text-green-500';
+            } else if (score >= 60) {
+                scoreValue.className = 'text-3xl font-bold text-yellow-500';
+            } else {
+                scoreValue.className = 'text-3xl font-bold text-red-500';
+            }
+
+            // Award XP
+            const xpEarned = Math.round(score / 10);
+            totalXpEarned += xpEarned;
+
+            // Save to Firestore
+            if (currentUser) {
+                savePracticeResult(score, xpEarned);
+            }
+        }
+
+        function calculateSimilarity(str1, str2) {
+            const longer = str1.length > str2.length ? str1 : str2;
+            const shorter = str1.length > str2.length ? str2 : str1;
+            
+            if (longer.length === 0) return 1.0;
+            
+            const editDistance = levenshteinDistance(longer, shorter);
+            return (longer.length - editDistance) / longer.length;
+        }
+
+        function levenshteinDistance(str1, str2) {
+            const matrix = [];
+            for (let i = 0; i <= str2.length; i++) {
+                matrix[i] = [i];
+            }
+            for (let j = 0; j <= str1.length; j++) {
+                matrix[0][j] = j;
+            }
+            for (let i = 1; i <= str2.length; i++) {
+                for (let j = 1; j <= str1.length; j++) {
+                    if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[str2.length][str1.length];
+        }
+
+        async function savePracticeResult(score, xpEarned) {
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const leaderboardRef = doc(db, 'leaderboard', currentUser.uid);
+
+                // Update user document
+                await updateDoc(userRef, {
+                    xp: increment(xpEarned),
+                    practiceCount: increment(1),
+                    lastActive: Timestamp.now()
+                });
+
+                // Update leaderboard
+                const leaderboardDoc = await getDoc(leaderboardRef);
+                if (leaderboardDoc.exists()) {
+                    await updateDoc(leaderboardRef, {
+                        xp: increment(xpEarned),
+                        lastActive: Timestamp.now()
+                    });
+                } else {
+                    await setDoc(leaderboardRef, {
+                        displayName: currentUser.displayName || 'Anonymous',
+                        photoURL: currentUser.photoURL || null,
+                        xp: xpEarned,
+                        streak: 1,
+                        lastActive: Timestamp.now()
+                    });
+                }
+            } catch (error) {
+                console.error('Error saving practice result:', error);
+            }
+        }
+
+        function showCompletion() {
+            practiceCard.classList.add('hidden');
+            document.querySelector('.flex.gap-4').classList.add('hidden');
+            completeSection.classList.remove('hidden');
+
+            document.getElementById('total-phrases').textContent = currentPhrases.length;
+            document.getElementById('xp-earned').textContent = totalXpEarned;
+        }
+
+        // Event Listeners
+        listenBtn.addEventListener('click', speakCurrentPhrase);
+
+        recordBtn.addEventListener('click', () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateDisplay();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            updateDisplay();
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            currentIndex = 0;
+            totalXpEarned = 0;
+            practiceCard.classList.remove('hidden');
+            document.querySelector('.flex.gap-4').classList.remove('hidden');
+            completeSection.classList.add('hidden');
+            updateDisplay();
+        });
+
+        // Auth state listener
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            updateAuthNav(user);
+        });
+
+        function updateAuthNav(user) {
+            const authNav = document.getElementById('auth-nav');
+            if (user) {
+                authNav.innerHTML = `
+                    <a href="/dashboard.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Dashboard
+                    </a>
+                `;
+            } else {
+                authNav.innerHTML = `
+                    <a href="/login.html" class="text-muted-foreground hover:text-foreground transition-colors">Login</a>
+                    <a href="/register.html" class="px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors text-sm font-medium">
+                        Get Started
+                    </a>
+                `;
+            }
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+
+        // Initialize
+        init();
+    </script>
+
+    <style>
+        .recording {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</body>
+</html>
